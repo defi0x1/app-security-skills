@@ -160,7 +160,7 @@ Rules that map findings to a verdict: Phase 4 of [workflows/review.md](../workfl
 | Final critic | {clean / open proposals: …} |
 | Previous rounds | {none / round-N: findings carried over, fixed, re-checked because source changed, open work} |
 | Incomplete | {no / reason, unverified candidates: IDs} |
-| Saved | `~/.claude/appsec-reviews/<repo>/<key>/round-<N>/` |
+| Saved | `~/.claude/provesec-reviews/<repo>/<key>/round-<N>/` |
 
 Never imply that a round exhausted the repo.
 

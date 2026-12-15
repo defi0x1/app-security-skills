@@ -1,0 +1,12 @@
+{
+  "name": "provesec",
+  "owner": { "name": "defi0x1" },
+  "description": "provesec: evidence-gated security review for AI-written code",
+  "plugins": [
+    {
+      "name": "provesec",
+      "source": "./",
+      "description": "Security reviewer for AI-written code: finds broken access control, logic flaws and auth bypasses, and reports only what it can prove."
+    }
+  ]
+}

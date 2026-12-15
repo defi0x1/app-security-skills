@@ -71,6 +71,7 @@ From the inventory (Phase 0) or recon (deep review), pick domain files by the **
 | IAM, Terraform/Helm/Kustomize, Kubernetes, mesh, serverless/edge, ingress, bucket, per-environment configuration | [domains/cloud-deployment.md](domains/cloud-deployment.md) |
 | CI workflow, build, release, signing, promotion, updater, plugin/extension | [domains/ci-release.md](domains/ci-release.md) + [supply-chain-devsecops.md](supply-chain-devsecops.md) |
 | LLM, RAG, agent memory, tool calling, MCP | [ai-llm-security.md](ai-llm-security.md) |
+| Supabase, Firebase, Next.js | [stacks/supabase.md](stacks/supabase.md), [stacks/firebase.md](stacks/firebase.md), [stacks/nextjs.md](stacks/nextjs.md) |
 | Desktop app, privileged helper, daemon, local IPC, deeplink, webview bridge | [domains/local-ipc-desktop.md](domains/local-ipc-desktop.md) + [mobile/](mobile/) if mobile |
 | C/C++/Rust `unsafe`/FFI, binary parser, kernel, loader, JIT | [domains/native-memory.md](domains/native-memory.md) |
 

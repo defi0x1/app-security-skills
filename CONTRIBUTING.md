@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve `appsec`. The skill is a set of markdown files; contributions are edits to those files.
+Thanks for helping improve `provesec`. The skill is a set of markdown files; contributions are edits to those files.
 
 ## Principles
 
