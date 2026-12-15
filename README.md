@@ -7,7 +7,7 @@
 An open-source security reviewer that runs inside your coding agent, finds the bugs scanners miss (broken access control, logic flaws, auth bypasses), and **stays silent when it can't prove a finding**.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.0-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-informational.svg)](CHANGELOG.md)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](https://code.claude.com/docs/en/plugins)
 
 </div>
@@ -63,6 +63,30 @@ Run `/provesec`. It detects the scope (your branch, an MR/PR, or the whole repo)
 
 Correctness and edge cases, business logic against the spec, data migrations and API compatibility, error handling, performance, design and **over-engineering** (with a simpler alternative), tests, maintainability and conventions, operability. Severity is `BLOCKER / MAJOR / MINOR / NIT`, with nits capped at 5. Uncertain business rules become **Questions for the author**, never accusations. It reads your repo's own `REVIEW.md` / `CLAUDE.md` rules, and reports every instance of a confirmed pattern under a single finding so the author can fix the whole class in one pass.
 
+## Launch check
+
+Building alone, or with AI? Run `/provesec launch check` before you ship. It checks the problems that most often hurt real apps first: open Supabase tables and Firebase rules, secrets in the client bundle, unprotected routes, broken login and reset flows. Then it gives you a grade and the three things to fix first, in plain words.
+
+Example output (fictional app):
+
+```text
+provesec launch check · acme-notes @ 3f9c2e1 (2026-12-14)
+Grade D   Issues: 0 critical · 1 high · 1 medium · 0 low   Unknowns: 1   Hardening: 3
+Stack: Next.js 15 + Supabase   Assumed: internet-facing, user accounts, no payments
+
+Fix first
+1. [HIGH] Any signed-in user can read every other user's notes
+   supabase/migrations/0002_notes.sql:14 · Fix: scope the select policy to auth.uid() = user_id
+2. [MEDIUM] The delete-note action trusts the note id without checking its owner
+   app/notes/actions.ts:31 · Fix: delete where id = $1 and user_id = session user
+3. [hardening] No rate limit on password reset requests
+   app/api/reset/route.ts:8 · Fix: limit per account and per IP
+
+Not checked: dependency CVEs (no scanner installed)
+```
+
+The grade comes mechanically from verified issues only (any CRITICAL is F, any HIGH is D, and so on); missing coverage caps it at B and says "Partial". When the grade is complete you get a README badge for that commit. Share the first three lines; never post details of issues you have not fixed yet.
+
 ## How it works
 
 ```mermaid
@@ -107,6 +131,7 @@ Everything after `/provesec` is plain language, not flags; all of it is optional
 |---|---|
 | Review your work in progress (commits, uncommitted and new files) | `/provesec` |
 | Review a merge or pull request | `/provesec 123`, `/provesec !123`, or paste the URL |
+| Check if your app is safe to launch (grade, top 3 fixes, badge) | `/provesec launch check` |
 | Review several MRs together | `/provesec 123 and 125` |
 | Pick the target branch | `/provesec against develop` |
 | Look only at what is not committed yet | `/provesec just my uncommitted changes` |
@@ -183,12 +208,14 @@ skills/provesec/
 ├── SKILL.md                         single entry point and principles
 ├── workflows/
 │   ├── review.md                    standard flow: scope, diff, scanners, security, code, challenge, report
-│   └── review-deep.md               deep engine: recon, coverage, hunters, critic, verifiers, rounds
+│   ├── review-deep.md               deep engine: recon, coverage, hunters, critic, verifiers, rounds
+│   └── launch-check.md              pre-launch scorecard: grade, top fixes, badge
 └── references/
     ├── code-review.md               code track: severity, gates, intent sources, over-engineering table
     ├── secure-coding-patterns.md    wrong / bypass / right tables, known-safe patterns
     ├── hunting-method.md            invariants, boundary test, domain selection, feature abuse, chaining
     ├── attack-surface.md            route inventory: per-framework auth markers and bypass shapes
+    ├── stacks/                      Supabase, Firebase, Next.js traps
     ├── domains/                     nine of the ten domain playbooks (the tenth is ai-llm-security.md)
     ├── severity-cwe.md              severity anchors and finding types mapped to CWE
     ├── change-classification.md     10 change groups, sensitive-area recipes

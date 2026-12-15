@@ -1,16 +1,17 @@
 ---
 name: provesec
-description: "Code reviewer with one entry point: /provesec. Use whenever the user wants code reviewed: current-branch work including uncommitted and new files ('review my changes', 'review this branch'), a Merge/Pull Request by number or URL ('review MR 123'), several MRs, or a whole repo/directory ('audit the whole repo', 'pre-pentest sweep'). Auto-detects scope and risk, no questions; runs two equal tracks: SECURITY (OWASP/CWE: injection, access control, auth/session, SSRF, XSS, deserialization, crypto, DoS, race, secrets, supply chain, CI/CD, mobile MASVS, LLM/agent/MCP, domain hunting (HTTP smuggling, OAuth/SAML, tenant isolation, cloud IAM, native memory); invariant-based hunting, 5 verification gates, 'needs validation' verdict) and CODE (correctness, business logic vs spec, migrations/API compatibility, performance, over-engineering, tests, conventions; 4 gates). Large or risky changes get the deep engine: recon, coverage table, parallel hunters, independent verifiers. Returns a merge verdict."
+description: "Code reviewer with one entry point: /provesec. Use whenever the user wants code reviewed: current-branch work including uncommitted and new files ('review my changes', 'review this branch'), a Merge/Pull Request by number or URL ('review MR 123'), several MRs, a whole repo/directory ('audit the whole repo', 'pre-pentest sweep'), or a pre-launch check with a graded scorecard ('is my app safe to launch', 'launch check', 'security score'). Auto-detects scope and risk, no questions; runs two equal tracks: SECURITY (OWASP/CWE: injection, access control, auth/session, SSRF, XSS, deserialization, crypto, DoS, race, secrets, supply chain, CI/CD, mobile MASVS, LLM/agent/MCP, domain hunting (HTTP smuggling, OAuth/SAML, tenant isolation, cloud IAM, native memory); invariant-based hunting, 5 verification gates, 'needs validation' verdict) and CODE (correctness, business logic vs spec, migrations/API compatibility, performance, over-engineering, tests, conventions; 4 gates). Large or risky changes get the deep engine: recon, coverage table, parallel hunters, independent verifiers. Returns a merge verdict."
 ---
 
 # provesec
 
-One purpose: **code review**. One command: **`/provesec`** (installed as a plugin: `/provesec:provesec`). Everything after it is optional plain language, not flags:
+One purpose: **security and code review**. One command: **`/provesec`** (installed as a plugin: `/provesec:provesec`). Everything after it is optional plain language, not flags:
 
 | Goal | Example |
 |---|---|
 | Work in progress on this branch (including uncommitted, new files) against the target branch | `/provesec` |
 | MR/PR by number or link | `/provesec 123`, `/provesec !123`, `/provesec <URL>` |
+| Is my app safe to launch? Graded scorecard, top 3 fixes, badge | `/provesec launch check` ([workflows/launch-check.md](workflows/launch-check.md)) |
 | Anything else | `/provesec against develop`, `/provesec uncommitted only`, `/provesec be thorough`, `/provesec audit the whole repo`, `/provesec src/billing`, `/provesec 123. Spec: ...` |
 
 The skill decides scope, standard or deep review, which domains to hunt, and the independent reviewer on its own; it does not ask again unless it cannot continue or a whole-repo deep run would exceed the subagent budget. It always reviews two equal tracks: **Security** and **Code** (logic, business rules, design, over-engineering, performance, tests, conventions). Respond in the user's language (default English); keep code and identifiers in English.
@@ -28,6 +29,7 @@ Read only the file you need, not all of them.
 | [references/code-review.md](references/code-review.md) | Code track: BLOCKER/MAJOR/MINOR/NIT severity, 4 gates, intent sources, 9 hunting groups, over-engineering table |
 | [references/secure-coding-patterns.md](references/secure-coding-patterns.md) | Security: wrong, bypass, correct fix; known-safe |
 | [references/hunting-method.md](references/hunting-method.md) | Invariant-based hunting, six trust-boundary-outcome points, Needs validation verdict, hardening, safe verification, **domain selection table**, feature abuse, vulnerability chaining, wildcard, anti-patterns |
+| [references/stacks/](references/stacks/) | Stack traps: `supabase` (RLS, service role key, definer functions), `firebase` (security rules, Admin credentials), `nextjs` (public env, server actions, server-to-client leaks) |
 | [references/attack-surface.md](references/attack-surface.md) | Route inventory: per-framework route declarations, auth/authz and public markers, bypass shapes, optional Noir |
 | [references/domains/](references/domains/) | Domain hunting: `web-auth`, `client-side`, `data-isolation`, `resource-exhaustion`, `protocols-messaging`, `cloud-deployment`, `ci-release`, `local-ipc-desktop`, `native-memory`. Open only the file whose boundary the diff/repo touches |
 | [references/severity-cwe.md](references/severity-cwe.md) | Severity anchor scale, severity table, CWE; "not a security finding" |
