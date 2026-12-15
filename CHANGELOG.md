@@ -2,7 +2,31 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [0.4.1]
+## [0.5.0] - 2026-12-15
+
+### Security
+
+- The reviewed code is treated as untrusted data (SKILL.md principle 10): review rules and scanner configs are read from the base, never from the MR head; changed scanner configs and inline suppressions trigger a re-run with the base version.
+- Code from a diff or MR runs only inside an isolated sandbox; "no network" on the host is no longer considered enough.
+- MR scans run on a snapshot of the MR head built with `read-tree`/`checkout-index`, so `export-ignore` cannot hide files.
+
+### Fixed
+
+- Empty `BASE` (no `origin/HEAD`, default branch not `main`) silently produced an empty diff; the target branch is now detected and the review stops instead of continuing with an empty `BASE`.
+- File-based scanners and greps scanned the user's checkout instead of the MR head; whole-repo scans had no scanner commands; staged changes were not scanned for secrets.
+- Report `head` showed the current branch instead of the MR head.
+- Android/iOS manifest and plist greps only looked at the repo root.
+- Change-classification greps dropped added/removed lines starting with `-` or `+` (top-level YAML list items); the sensitive-path regex matched substrings such as `border`, `lesson`, `processor`, `oracle`.
+- GitLab project path parsing for `ssh://` remotes with a port; multi-MR strategy A missed stranger commits from squash/rebase merges.
+- Contradictions resolved: CORS `*` with credentials, missing security headers, login/OTP rate limits, where hardening is reported, classification depth, when the skill asks questions; stale cross-reference in `review-deep.md`.
+- Self-review plus deep review no longer collapses into one context: the development session only orchestrates and all judgments come from clean-context subagents; a sequential fallback is reported as "Verification not independent".
+
+### Changed
+
+- Deep review triggers on 3 or more domains (was 2).
+- Suppression grep drops `noqa` (lint noise) and adds `gitleaks:allow`, `trivy:ignore`; withdrawn CVE-2022-23529 no longer cited.
+
+## [0.4.1] - 2026-10-19
 
 ### Changed
 
@@ -22,7 +46,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - GraphQL, slowloris/HTTP2 abuse, IaC state files, format-string and native command injection rows; stricter `pull_request_target` / `workflow_run` and IMDS guidance; supply-chain release-age cooldown.
 
-## [0.4.0]
+## [0.4.0] - 2026-10-19
 
 ### Changed
 

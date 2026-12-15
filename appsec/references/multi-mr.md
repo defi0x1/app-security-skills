@@ -15,7 +15,7 @@ glab mr view "$IID" --output json 2>/dev/null | \
   python3 -c 'import json,sys;d=json.load(sys.stdin);print(d["target_branch"],d["sha"],d["source_branch"])'
 
 # (b) GitLab API: needs GITLAB_TOKEN (scope read_api) and the URL-encoded project path
-PROJ=$(git remote get-url origin | sed -E 's#^(https?://|ssh://)?([^@/]+@)?[^/:]+[:/]##; s#\.git$##' | sed 's#/#%2F#g')   # handles https and scp-style ssh remotes
+PROJ=$(git remote get-url origin | sed -E 's#^(https?://|ssh://)?([^@/]+@)?[^/:]+(:[0-9]+/|[:/])##; s#\.git$##' | sed 's#/#%2F#g')   # https, ssh:// (with or without port), scp-style
 curl -sf -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
   "https://$GITLAB_HOST/api/v4/projects/$PROJ/merge_requests/$IID" | \
   python3 -c 'import json,sys;d=json.load(sys.stdin);print(d["target_branch"],d["sha"],d["source_branch"])'
@@ -34,10 +34,11 @@ Diff of the unit: `git diff "$BASE...$HEAD"` (three dots = what the MR added sin
 1. All MRs are in the same **repo** and the same **target branch**.
 2. **Merged in order**, with no *other* MR (outside the set) merged in between. Check:
    ```bash
-   git log --merges --first-parent --oneline "$OLDEST_BASE..$NEWEST_HEAD"
-   #  -> is every merge commit in the MR set? If there is a stranger MR, use strategy B.
+   git log --first-parent --oneline "$OLDEST_BASE..$NEWEST_HEAD"
+   #  -> every listed commit (merge, squash or rebased commit) must belong to an MR in the set; any stranger commit: strategy B.
+   #     Do not filter with --merges: squash and rebase merges create no merge commit and would pass unchecked.
    ```
-3. The user agrees to review the "final state" instead of each MR.
+3. The user asked to review the "final state" instead of each MR (do not ask; strategy B is the default).
 
 In that case review **one** unit `OLDEST_BASE...NEWEST_HEAD`. You must still list each MR in the summary table (classify each MR from its own diff: `git diff <mr_base>...<mr_head> --name-only`).
 

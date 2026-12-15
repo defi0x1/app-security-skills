@@ -2,7 +2,7 @@
 
 Rules and check commands. Severity, CWE: [severity-cwe.md](severity-cwe.md). Flow vulnerabilities in CI, build, release, updater, plugins (untrusted code running alongside secrets, workflow expression injection, caches/artifacts mixing trust levels, swaps between build and promotion): [domains/ci-release.md](domains/ci-release.md).
 
-Before checking "dependency source": determine whether the organization has an internal registry/proxy (Artifactory, Nexus, GitLab Package Registry, Verdaccio...) via `.npmrc`, `pip.conf`, `settings.xml`, `GOPROXY`, `FROM <host>/...`, or by asking the user. If it does, every dependency and base image must go through it. If it does not, record a Note only, not a finding.
+Before checking "dependency source": determine whether the organization has an internal registry/proxy (Artifactory, Nexus, GitLab Package Registry, Verdaccio...) via `.npmrc`, `pip.conf`, `settings.xml`, `GOPROXY`, `FROM <host>/...` (do not ask). If it does, every dependency and base image must go through it. If it does not, record a Note only, not a finding.
 
 ## Rules during development
 
@@ -72,12 +72,12 @@ Check `.gitlab-ci.yml` (and every `include:`), `.github/workflows/`, `Jenkinsfil
 
 1. **Automatic scanning** on MR/PR or push, not only on `schedule`.
 2. **Enough scanners**: SAST (Semgrep, CodeQL, Gosec), SCA (Trivy, Dependabot, OSV), secrets (Gitleaks), container image (Trivy), IaC/misconfig (Trivy config, Checkov, Hadolint).
-3. **No downgrading without reason**: `allow_failure: true` / `continue-on-error: true` on security jobs; `*_DISABLED`; `--exit-code 0`; dropped `--severity`; abuse of `--ignore-unfixed`; `.trivyignore`, `.semgrepignore`, `nosemgrep`, `nosec`, `noqa` without a reason.
+3. **No downgrading without reason**: `allow_failure: true` / `continue-on-error: true` on security jobs; `*_DISABLED`; `--exit-code 0`; dropped `--severity`; abuse of `--ignore-unfixed`; `.trivyignore`, `.semgrepignore`, `.gitleaksignore`, `nosemgrep`, `nosec`, `gitleaks:allow` without a reason.
 
 ```bash
 grep -rEn 'schedule|merge_request|pull_request|CI_PIPELINE_SOURCE|^[[:space:]]*(rules|only|workflow|on):' .gitlab-ci.yml .github/workflows 2>/dev/null
 grep -rEni 'sast|codeql|dependency|secret.detection|container.scanning|trivy|semgrep|gitleaks|gosec|hadolint|checkov' .gitlab-ci.yml .github/workflows 2>/dev/null
 grep -rEn 'allow_failure:[[:space:]]*true|continue-on-error:[[:space:]]*true|_DISABLED|--exit-code[[:space:]]*0|--ignore-unfixed|EXCLUDED_PATHS' .gitlab-ci.yml .github/workflows 2>/dev/null
 for f in .trivyignore .semgrepignore; do [ -f "$f" ] && grep -vE '^[[:space:]]*#|^[[:space:]]*$' "$f"; done
-grep -rEn 'nosemgrep|nosec|noqa' --exclude-dir={.git,node_modules} . | grep -vEi 'reason|because|issue|#[0-9]'
+grep -rEn 'nosemgrep|nosec|gitleaks:allow|trivy:ignore' --exclude-dir={.git,node_modules} . | grep -vEi 'reason|because|issue|#[0-9]'
 ```

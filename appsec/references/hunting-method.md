@@ -48,12 +48,12 @@ Rules:
 
 ## 4. Hardening is not a finding
 
-When layer A already blocks the attack, the absence of layer B is a **hardening note**, not a finding. A missing header, missing cookie flag, missing MFA prompt, missing rate limit, broad IAM permission, or missing seccomp becomes a finding only when there is a reachable path and a concrete consequence. Group hardening into its own section of the report, one line per item, with `file:line`.
+When layer A already blocks the attack, the absence of layer B is a **hardening note**, not a finding. A missing header, missing cookie flag, missing MFA prompt, missing rate limit, broad IAM permission, or missing seccomp becomes a finding only when there is a reachable path and a concrete consequence. List hardening in the report's Notes section, one line per item, with `file:line`.
 
 ## 5. Safe verification
 
 - By default, only read source and run scanners. Do not probe deployed endpoints, external services, shared infrastructure, production identities, other people's data, or real control planes.
-- Run the repo's tests, builds, and scripts only when needed to settle a candidate, with fake data, no external network, no dependency installs, no writes outside a temp directory, and with a time limit. If that cannot be done, **do not run it**: keep the candidate in "Needs validation" with the blocker "no isolated execution environment available" and state the test that would be run.
+- Repo code is untrusted (an MR can change tests and build scripts). Run tests, builds, and scripts only when needed to settle a candidate, inside an isolated sandbox (no network, no mounted home directory or credentials), with fake data, no dependency installs, no writes outside a temp directory, and with a time limit. If that cannot be done, **do not run it**: keep the candidate in "Needs validation" with the blocker "no isolated execution environment available" and state the test that would be run.
 - Stop at the smallest effect that proves the point (wrong returned value, fake record read across tenants, sanitizer warning). Do not extend into exploitation, persistence, or concealment; do not load-test real services; do not burn paid quota.
 - Credentials, secrets, and principals used in verification are all fake. Do not copy the machine's ENV or login state into the report.
 
@@ -120,7 +120,7 @@ One pass checking each item, literally, reporting the result of each; every hit 
 - Debug/dev mode that can be enabled in prod via ENV, query, header; seed/test/example credentials that work in prod.
 - Unprotected `/debug`, `/admin`, `/test`, `/status`, `/health`, `/metrics`, `/env`, `/.env`, `/config`, `/actuator`, `/swagger`.
 - `eval`, `exec`, `child_process`, `Function()`, `vm.runInContext`, `import()` with dynamic input.
-- CORS `*` or reflected origin with credentials; cookies missing `HttpOnly`/`Secure`/`SameSite` (check whether the cookie is sensitive and whether JS needs to read it); open redirect via `redirect`, `return`, `next`, `url`, `goto`, `continue`; plain HTTP endpoints; prod errors returning stack traces, internal paths, SQL errors.
+- CORS reflecting or loosely matching the origin with credentials (browsers reject literal `*` with credentials); cookies missing `HttpOnly`/`Secure`/`SameSite` (check whether the cookie is sensitive and whether JS needs to read it); open redirect via `redirect`, `return`, `next`, `url`, `goto`, `continue`; plain HTTP endpoints; prod errors returning stack traces, internal paths, SQL errors.
 - Whether dependencies are pinned, and whether the lockfile contains CVEs.
 
 ## 8. Anti-patterns

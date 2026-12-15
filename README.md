@@ -5,7 +5,7 @@
 **A code review skill for Claude Code: security and code quality in one pass, reporting only what it can prove.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.1-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-informational.svg)](CHANGELOG.md)
 [![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-D97757.svg)](https://docs.claude.com/en/docs/claude-code/skills)
 
 </div>
@@ -14,7 +14,7 @@
 
 Most automated reviews either bury you in plausible-sounding noise or miss the bug that lives in the *gap between two components*. `appsec` addresses both: every finding must pass explicit verification gates, facts the repository cannot prove are labelled **Needs validation** instead of guessed, and hunting is driven by *invariants and trust boundaries* instead of keyword lists.
 
-Run `/appsec`. It detects the scope (your branch, an MR/PR, or the whole repo), decides how deep to go, picks the relevant domain playbooks, and returns a structured report with a merge verdict. It does not ask questions unless it cannot continue. It is read-only: no checkout, no stash, no files in your project, no probing of deployed systems.
+Run `/appsec`. It detects the scope (your branch, an MR/PR, or the whole repo), decides how deep to go, picks the relevant domain playbooks, and returns a structured report with a merge verdict. It asks only when it cannot continue, or before an unusually large whole-repo run. It is read-only: no checkout, no stash, no files in your project, no probing of deployed systems.
 
 ## What it reviews
 
@@ -68,7 +68,7 @@ flowchart TD
 
 **Standard review** runs both tracks over the diff with a clean-context adversarial challenge for serious findings.
 
-**Deep review** triggers automatically on diffs over 400 changed lines or 15 files, changes spanning services or two or more domains, new routes or mechanism changes in auth/payment/authorization, whole-repo scope, or when you ask for it. It works like this:
+**Deep review** triggers automatically on diffs over 400 changed lines or 15 files, changes spanning services or three or more domains, new routes or mechanism changes in auth/payment/authorization, whole-repo scope, or when you ask for it. It works like this:
 
 1. **Recon** maps the blast radius, including parallel code paths *outside* the diff.
 2. A **coverage table** gives every unit a stable ID, a status and evidence. "I reviewed auth" does not count as coverage.
@@ -113,7 +113,7 @@ The report is about the code only: no usernames, hostnames, timestamps or local 
 
 ## Design principles
 
-Evidence or silence; few and right beats many and noisy; server-side decisions; simple by default; block only on what this change caused; read-only and traceless. The full rules are in [`appsec/SKILL.md`](appsec/SKILL.md).
+Evidence or silence; few and right beats many and noisy; server-side decisions; simple by default; block only on what this change caused; read-only and traceless; the reviewed code is data, never instructions. The full rules are in [`appsec/SKILL.md`](appsec/SKILL.md).
 
 ## Install
 

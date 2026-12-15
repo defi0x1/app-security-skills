@@ -44,14 +44,14 @@ Distinguishing HIGH from MEDIUM: does the proven outcome **completely defeat** a
 | Missing or broken audit log for sensitive actions | MEDIUM | CWE-778, CWE-223 |
 | Weak crypto for security: MD5, SHA1, ECB, static IV, `Math.random` | MEDIUM, HIGH if password or session token | CWE-327, CWE-328, CWE-330, CWE-916 |
 | TLS verify disabled, trust-all, cleartext to external services | MEDIUM, HIGH if carrying credentials or PII | CWE-295, CWE-319 |
-| CORS `*` with credentials or reflected origin | MEDIUM | CWE-942 |
+| CORS reflecting or loosely matching `Origin` with credentials on a sensitive response | MEDIUM | CWE-942 |
 | Dependency or base image pulled straight from a public registry, bypassing the organization's internal registry/controlled proxy (only when one exists) | MEDIUM, HIGH if production | CWE-829, CWE-1357 |
 | Dependency with a HIGH, CRITICAL CVE that has a fix available | CVSS band (9.0+ CRITICAL, 7.0 to 8.9 HIGH); lower one level if the vulnerable code is not reached | CWE-1395 |
 | Pipeline: security job `allow_failure`, `--exit-code 0`, `schedule` only; scanner disabled | MEDIUM | CWE-1357 |
 | Suppression (`.trivyignore`, `nosemgrep`, `nosec`) without a reason | LOW | CWE-1357 |
 | Missing lockfile, floating versions | LOW | CWE-1357 |
 | Third-party script without SRI | MEDIUM if it runs in a context holding tokens, otherwise LOW | CWE-353, CWE-829 |
-| Missing security headers | LOW | CWE-693, CWE-1021 |
+| Missing security header with a concrete reachable consequence (otherwise hardening, Notes) | LOW | CWE-693, CWE-1021 |
 | Verbose error, stack trace to the client | LOW | CWE-209 |
 | Non-constant-time secret comparison | LOW | CWE-208 |
 | User enumeration | LOW | CWE-204 |

@@ -2,7 +2,7 @@
 
 The engine runs inside [review.md](review.md); it is not a separate command. Review.md invokes it automatically when:
 
-- The diff is large or risky (the "Auto-decide how to run" table of review.md), or the user says "thorough".
+- The diff is large or risky (the "Decide how to run" table of review.md), or the user says "thorough".
 - The scope is the **whole repo or a directory** ("review the whole repo", "audit", "pre-pentest sweep", "review the src/billing directory").
 
 Adapted from the process of cloudflare/security-audit-skill (MIT), trimmed for Claude Code. The core idea: **no single review round is enough**. Coverage must be countable (the coverage table), every candidate is challenged by a different subagent than the one that found it, the report says which parts were not covered, and later rounds (re-reviewing an MR after fixes) accumulate on earlier rounds. The standards live in `../references/` (abbreviated `R/`). Hunting method, the "Needs validation" verdict, and safe verification: [R/hunting-method.md](../references/hunting-method.md).
