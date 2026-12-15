@@ -64,13 +64,13 @@ Below the card, you get the exact fix for each issue (with code), the questions 
 
 When the grade is complete (not Partial), provesec gives you a badge for your README:
 
-[![provesec: A](https://img.shields.io/badge/provesec-A%20%C2%B7%20abc1234-brightgreen)](https://github.com/defi0x1/provesec)
+[![provesec A](https://img.shields.io/badge/provesec-A-brightgreen)](https://github.com/defi0x1/provesec)
 
 ```markdown
-[![provesec: A](https://img.shields.io/badge/provesec-A%20%C2%B7%20abc1234-brightgreen)](https://github.com/defi0x1/provesec)
+[![provesec A](https://img.shields.io/badge/provesec-A-brightgreen)](https://github.com/defi0x1/provesec)
 ```
 
-The badge is for one commit (`abc1234` here). Run the check again after you change your code. Share the first three lines of your card if you like, but never post details of issues you have not fixed yet.
+The grade is for the commit you checked, which the card shows. Run the check again after you change your code. Share the first three lines of your card if you like, but never post details of issues you have not fixed yet.
 
 ## More things you can ask
 
