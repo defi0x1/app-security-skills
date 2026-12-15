@@ -28,6 +28,7 @@ Read only the file you need, not all of them.
 | [references/code-review.md](references/code-review.md) | Code track: BLOCKER/MAJOR/MINOR/NIT severity, 4 gates, intent sources, 9 hunting groups, over-engineering table |
 | [references/secure-coding-patterns.md](references/secure-coding-patterns.md) | Security: wrong, bypass, correct fix; known-safe |
 | [references/hunting-method.md](references/hunting-method.md) | Invariant-based hunting, six trust-boundary-outcome points, Needs validation verdict, hardening, safe verification, **domain selection table**, feature abuse, vulnerability chaining, wildcard, anti-patterns |
+| [references/attack-surface.md](references/attack-surface.md) | Route inventory: per-framework route declarations, auth/authz and public markers, bypass shapes, optional Noir |
 | [references/domains/](references/domains/) | Domain hunting: `web-auth`, `client-side`, `data-isolation`, `resource-exhaustion`, `protocols-messaging`, `cloud-deployment`, `ci-release`, `local-ipc-desktop`, `native-memory`. Open only the file whose boundary the diff/repo touches |
 | [references/severity-cwe.md](references/severity-cwe.md) | Severity anchor scale, severity table, CWE; "not a security finding" |
 | [references/change-classification.md](references/change-classification.md) | 10 change groups, sensitive code areas, signal-collecting commands |

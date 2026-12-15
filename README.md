@@ -5,7 +5,7 @@
 **A code review skill for Claude Code: security and code quality in one pass, reporting only what it can prove.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.5.0-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-informational.svg)](CHANGELOG.md)
 [![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-D97757.svg)](https://docs.claude.com/en/docs/claude-code/skills)
 
 </div>
@@ -37,6 +37,7 @@ Run `/appsec`. It detects the scope (your branch, an MR/PR, or the whole repo), 
 | [`ai-llm-security`](appsec/references/ai-llm-security.md) | OWASP LLM Top 10 (2025), the "lethal trifecta", RAG/memory/agent/MCP hunting, confused deputy, MCP metadata used as policy |
 
 - **Mobile** ([Android](appsec/references/mobile/android.md), [iOS](appsec/references/mobile/ios.md), [React Native and Flutter](appsec/references/mobile/cross-platform.md)): OWASP MASVS, with ready-to-run greps and a [table of common misconceptions](appsec/references/mobile/lessons.md).
+- **Route inventory** ([attack-surface](appsec/references/attack-surface.md)): every endpoint with the auth/authz control that actually applies to it, for about 25 frameworks (Express, NestJS, Next.js, FastAPI, Django, Spring, Rails, Laravel, ASP.NET Core, Go, MCP servers and more), plus the bypass shapes that make a "protected" route public.
 - **Supply chain and DevSecOps**: lockfiles, registry sources, CVE triage by exploitability and reachability, SBOM, CI token hygiene, disabled or downgraded scanners.
 
 ### Code track
@@ -144,6 +145,7 @@ Update with `git pull`. Uninstall with `rm ~/.claude/skills/appsec`.
 | [`trivy`](https://github.com/aquasecurity/trivy) | Dependency CVEs, IaC, images |
 | [`semgrep`](https://github.com/semgrep/semgrep) | SAST rules |
 | `gh` / `glab` | Fetching GitHub PRs / GitLab MRs (MRs can also be fetched via `git fetch` refs) |
+| [OWASP Noir](https://github.com/owasp-noir/noir) | Route and guard hints for the route inventory |
 | [Trail of Bits plugins](appsec/references/tob.md) | Second opinions (false-positive check, differential review, variant analysis) |
 
 ## Repository layout
@@ -158,6 +160,7 @@ appsec/
     ├── code-review.md               code track: severity, gates, intent sources, over-engineering table
     ├── secure-coding-patterns.md    wrong / bypass / right tables, known-safe patterns
     ├── hunting-method.md            invariants, boundary test, domain selection, feature abuse, chaining
+    ├── attack-surface.md            route inventory: per-framework auth markers and bypass shapes
     ├── domains/                     nine of the ten domain playbooks (the tenth is ai-llm-security.md)
     ├── severity-cwe.md              severity anchors and finding types mapped to CWE
     ├── change-classification.md     10 change groups, sensitive-area recipes
@@ -186,7 +189,7 @@ Issues and pull requests are welcome, especially false negatives, false positive
 
 ## Acknowledgements
 
-The invariant-based hunting method, domain playbooks, deep-review engine and the agent/MCP hunting section were adapted from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) (MIT), rewritten and condensed for Claude Code. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The invariant-based hunting method, domain playbooks, deep-review engine and the agent/MCP hunting section were adapted from [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) (MIT), rewritten and condensed for Claude Code. The per-framework route and auth knowledge in the route inventory was distilled from [OWASP Noir](https://github.com/owasp-noir/noir) (MIT). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Disclaimer
 
