@@ -12,6 +12,7 @@ Everything after `/provesec` is plain language, not flags: it may be empty, one 
 |---|---|
 | Nothing | **Auto**: work in progress on the current branch against the target branch (commits on the branch + uncommitted + new files) |
 | `!123`, `#123`, `MR 123`, `PR 123`, a bare number, a URL containing `/merge_requests/123` or `/pull/123` | **MR/PR** by number. Several numbers: multiple MRs ([R/multi-mr.md](../references/multi-mr.md)) |
+| "launch check", "before launch", "is my app safe", "security score", "harden my app", "badge" | **Launch check**: follow [launch-check.md](launch-check.md) instead of the phases below |
 | "whole repo", "audit", "pre-pentest sweep", a directory ("src/billing") | **Whole repo / directory**: no diff needed, go straight to [review-deep.md](review-deep.md) (skip Phase 1 and Gate 4) |
 | A branch name ("into develop", "against release/1.2") | Auto, `TARGET` = that branch |
 | "uncommitted", "just changed" | Uncommitted part only: `MODE=local`, `BASE=HEAD` |

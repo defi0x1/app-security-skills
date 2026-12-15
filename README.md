@@ -2,24 +2,68 @@
 
 # provesec
 
-### Ship AI-written code without shipping its vulnerabilities.
+### Is your AI-built app safe to launch? Find out with one command.
 
-An open-source security reviewer that runs inside your coding agent, finds the bugs scanners miss (broken access control, logic flaws, auth bypasses), and **stays silent when it can't prove a finding**.
+Ship AI-written code without shipping its vulnerabilities. provesec is an open-source security reviewer that runs inside your coding agent. It finds what scanners miss: open Supabase tables, keys in the client bundle, broken access control. It **stays silent when it can't prove a finding**.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.7.0-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.8.0-informational.svg)](CHANGELOG.md)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](https://code.claude.com/docs/en/plugins)
+[![GitHub stars](https://img.shields.io/github/stars/defi0x1/provesec?style=social)](https://github.com/defi0x1/provesec)
 
 </div>
 
 ---
 
 ```text
-/plugin marketplace add defi0x1/app-security-skills
+/plugin marketplace add defi0x1/provesec
 /plugin install provesec@provesec
 ```
 
-Then ask your agent to "review my changes", or run `/provesec:provesec`. Other install options: [Install](#install).
+Then run `/provesec:provesec launch check` before you ship, or ask your agent to "review my changes" on every pull request. Other install options: [Install](#install).
+
+## Launch check: a grade and your top fixes
+
+Real output from a demo app built with the mistakes AI-written apps often make (Next.js + Supabase):
+
+```text
+provesec launch check · acme-notes @ 1a3ca29 (2026-12-15)
+Grade F · Partial   Issues: 3 critical · 3 high · 0 medium · 1 low   Unknowns: 2   Hardening: 4
+Stack: Next.js 15.1.0 (App Router) + Supabase   Assumed: internet-facing, user accounts, payments, no uploads/AI
+
+Fix first
+1. [CRITICAL] Anyone with your public Supabase key can read and edit every message and payment row
+   supabase/migrations/001.sql:3, 002.sql:3 · Fix: enable RLS on `messages` and `payments` and add policies scoped to auth.uid()
+2. [CRITICAL] Your Next.js version has a known remote-code-execution bug that needs no login
+   package.json:1 (next 15.1.0) · Fix: upgrade to next ≥ 15.1.9 (or the current 15.x/16.x) and commit a lockfile
+3. [HIGH] Any visitor can make every user an admin with one API call
+   supabase/migrations/002.sql:2 · Fix: drop `make_admin` or revoke execute from anon/authenticated and check the caller
+
+Not checked: the `pay` edge function (its code isn't in the repo); live DB state (migration 001 fails, see Code note)
+```
+
+Every issue points to a file and line and comes with a fix written in plain words. After the card comes the full fix for each issue (code included), the unknowns it could not settle, and a hardening checklist.
+
+It checks first the problems that most often hurt real apps:
+- open Supabase tables and Firebase rules
+- secrets in the client bundle
+- unprotected routes and server actions
+- broken login and reset flows
+- vulnerable dependencies
+
+The grade is mechanical and comes from verified issues only: any CRITICAL is F, any HIGH is D, and so on. Missing coverage caps it at B and marks it "Partial".
+
+### Share your grade
+
+When the grade is complete, provesec gives you a README badge for that exact commit:
+
+```markdown
+[![provesec: A](https://img.shields.io/badge/provesec-A%20%C2%B7%201a3ca29-brightgreen)](https://github.com/defi0x1/provesec)
+```
+
+[![provesec: A](https://img.shields.io/badge/provesec-A%20%C2%B7%201a3ca29-brightgreen)](https://github.com/defi0x1/provesec)
+
+You can share the first three lines of your card. Never post details of issues you haven't fixed yet.
 
 ## Why provesec
 
@@ -107,6 +151,7 @@ Everything after `/provesec` is plain language, not flags; all of it is optional
 |---|---|
 | Review your work in progress (commits, uncommitted and new files) | `/provesec` |
 | Review a merge or pull request | `/provesec 123`, `/provesec !123`, or paste the URL |
+| Check if your app is safe to launch (grade, top 3 fixes, badge) | `/provesec launch check` |
 | Review several MRs together | `/provesec 123 and 125` |
 | Pick the target branch | `/provesec against develop` |
 | Look only at what is not committed yet | `/provesec just my uncommitted changes` |
@@ -142,7 +187,7 @@ Requires [Claude Code](https://code.claude.com/docs).
 **As a plugin (recommended).** Inside Claude Code:
 
 ```text
-/plugin marketplace add defi0x1/app-security-skills
+/plugin marketplace add defi0x1/provesec
 /plugin install provesec@provesec
 ```
 
@@ -151,9 +196,9 @@ The command is `/provesec:provesec`; asking "review my changes" or "audit this r
 **As a personal skill** (command `/provesec`):
 
 ```bash
-git clone https://github.com/defi0x1/app-security-skills.git ~/.claude/app-security-skills
+git clone https://github.com/defi0x1/provesec.git ~/.claude/provesec
 mkdir -p ~/.claude/skills
-ln -sfn ~/.claude/app-security-skills/skills/provesec ~/.claude/skills/provesec
+ln -sfn ~/.claude/provesec/skills/provesec ~/.claude/skills/provesec
 ```
 
 Update with `git pull`; uninstall with `rm ~/.claude/skills/provesec`. Per project: copy `skills/provesec` to `.claude/skills/provesec`.
@@ -183,12 +228,14 @@ skills/provesec/
 ├── SKILL.md                         single entry point and principles
 ├── workflows/
 │   ├── review.md                    standard flow: scope, diff, scanners, security, code, challenge, report
-│   └── review-deep.md               deep engine: recon, coverage, hunters, critic, verifiers, rounds
+│   ├── review-deep.md               deep engine: recon, coverage, hunters, critic, verifiers, rounds
+│   └── launch-check.md              pre-launch scorecard: grade, top fixes, badge
 └── references/
     ├── code-review.md               code track: severity, gates, intent sources, over-engineering table
     ├── secure-coding-patterns.md    wrong / bypass / right tables, known-safe patterns
     ├── hunting-method.md            invariants, boundary test, domain selection, feature abuse, chaining
     ├── attack-surface.md            route inventory: per-framework auth markers and bypass shapes
+    ├── stacks/                      Supabase, Firebase, Next.js traps
     ├── domains/                     nine of the ten domain playbooks (the tenth is ai-llm-security.md)
     ├── severity-cwe.md              severity anchors and finding types mapped to CWE
     ├── change-classification.md     10 change groups, sensitive-area recipes
