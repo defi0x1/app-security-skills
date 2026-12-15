@@ -70,7 +70,7 @@ Then, in this order:
 4. **Badge** (only when the grade is not Partial), as a snippet the user can paste. Do not edit their README yourself:
 
 ```markdown
-[![provesec: {X}](https://img.shields.io/badge/provesec-{X}%20%C2%B7%20{short sha}-{color})](https://github.com/defi0x1/app-security-skills)
+[![provesec: {X}](https://img.shields.io/badge/provesec-{X}%20%C2%B7%20{short sha}-{color})](https://github.com/defi0x1/provesec)
 ```
 
 Colors: A `brightgreen`, B `yellowgreen`, C `yellow`, D `orange`, F `red`. The badge states a grade for one commit; tell the user to re-run after changes. Never describe a grade as "secure" or "certified".

@@ -15,7 +15,7 @@ An open-source security reviewer that runs inside your coding agent, finds the b
 ---
 
 ```text
-/plugin marketplace add defi0x1/app-security-skills
+/plugin marketplace add defi0x1/provesec
 /plugin install provesec@provesec
 ```
 
@@ -167,7 +167,7 @@ Requires [Claude Code](https://code.claude.com/docs).
 **As a plugin (recommended).** Inside Claude Code:
 
 ```text
-/plugin marketplace add defi0x1/app-security-skills
+/plugin marketplace add defi0x1/provesec
 /plugin install provesec@provesec
 ```
 
@@ -176,9 +176,9 @@ The command is `/provesec:provesec`; asking "review my changes" or "audit this r
 **As a personal skill** (command `/provesec`):
 
 ```bash
-git clone https://github.com/defi0x1/app-security-skills.git ~/.claude/app-security-skills
+git clone https://github.com/defi0x1/provesec.git ~/.claude/provesec
 mkdir -p ~/.claude/skills
-ln -sfn ~/.claude/app-security-skills/skills/provesec ~/.claude/skills/provesec
+ln -sfn ~/.claude/provesec/skills/provesec ~/.claude/skills/provesec
 ```
 
 Update with `git pull`; uninstall with `rm ~/.claude/skills/provesec`. Per project: copy `skills/provesec` to `.claude/skills/provesec`.
