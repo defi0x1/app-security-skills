@@ -38,7 +38,7 @@ General principles:
 ## 3. Client-declared identity, auth, session (CWE-807, 290, 287, 306, 347, 384, 640)
 
 - `user_id`, `tenant_id`, `role`, `org_id` from header/body/query: **wrong**. A `/internal/*` route guarded by a header with no credential: **wrong**. Service-to-service calls must carry a credential (mTLS, OIDC token, HMAC) and least-privilege authz, even on the internal network.
-- JWT: pin a single algorithm. `jwt.verify(token, publicKey, {algorithms:['RS256','HS256']})` allows algorithm confusion (signing HS256 with the public key itself). Right: `{algorithms:['RS256']}`, check `iss`, `aud`, `exp`; do not accept `alg:none`; use a patched library (jsonwebtoken >= 9.0.0 for the 2022 CVE-2022-23529/23539/23540/23541 fixes).
+- JWT: pin a single algorithm. `jwt.verify(token, publicKey, {algorithms:['RS256','HS256']})` allows algorithm confusion (signing HS256 with the public key itself). Right: `{algorithms:['RS256']}`, check `iss`, `aud`, `exp`; do not accept `alg:none`; use a patched library (jsonwebtoken >= 9.0.0 for CVE-2022-23539/23540/23541; CVE-2022-23529 was later withdrawn).
 - Session fixation: **issue a new session ID immediately after login**; do not accept a session ID via URL. Cookie: `HttpOnly`, `Secure`, `SameSite`.
 - Reset, invite, and verify tokens: crypto-random ≥ 128 bits, short expiry, single-use, stored as a hash. Compare secrets in constant time.
 - Rate limit per **account** on the server for login, OTP, PIN, reset (a 4-digit PIN is brute-forced in 2 minutes). A limit in the app is bypassed by calling the API directly.

@@ -5,7 +5,8 @@
 - `NSAllowsLocalNetworking`, `NSAllowsArbitraryLoadsInWebContent`.
 - `CFBundleURLTypes`/`CFBundleURLSchemes` (custom URL scheme) → the app must validate `sourceApplication`/params when opened; an arbitrary scheme is easily invoked by other apps.
 ```bash
-grep -nE 'NSAllowsArbitraryLoads|NSExceptionAllowsInsecureHTTPLoads|NSAllowsLocalNetworking|CFBundleURLSchemes|NSAllowsArbitraryLoadsInWebContent' Info.plist
+# Info.plist lives in the app target dir, not at the repo root
+find . -name 'Info.plist' -not -path '*/Pods/*' -not -path '*/build/*' -not -path '*/DerivedData/*' -not -path '*/node_modules/*' -exec grep -nHE 'NSAllowsArbitraryLoads|NSExceptionAllowsInsecureHTTPLoads|NSAllowsLocalNetworking|CFBundleURLSchemes|NSAllowsArbitraryLoadsInWebContent' {} +
 ```
 Known-safe: ATS enabled by default (no keys); exceptions with a justification and limited to specific domains.
 

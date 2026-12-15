@@ -1,6 +1,6 @@
 # Change risk classification
 
-Every MR belongs to one of 10 groups. The MR author declares the group (if any); the reviewer verifies it against the diff. Groups 1 to 8 are low-risk and may get a light review; 9 and 10 need a full one. The group is a label for the approver: it never lowers review depth, severity, or the verdict. The skill proposes a group; it does not decide the approval flow.
+Every MR belongs to one of 10 groups. The MR author declares the group (if any); the reviewer verifies it against the diff. Groups 1 to 8 are low-risk labels an organization may use in its approval flow; 9 and 10 call for a full security review there. The skill always reviews fully: the group never lowers review depth, severity, or the verdict. The skill proposes a group; it does not decide the approval flow.
 
 ## 10 groups and verification conditions
 
@@ -34,23 +34,27 @@ The examples below are written for `MODE=branch` (`"$BASE...HEAD"`). `MODE=local
 git diff --stat "$BASE...HEAD"
 git diff --name-status "$BASE...HEAD"
 
-# 2) Files touching sensitive areas (paths). Case-insensitive; one fragment per area.
-SENS='auth|login|session|jwt|token|oauth|sso|passw|otp|mfa|2fa|credential|cookie'
+# 2) Files touching sensitive areas (paths). Fragments must start a word (path segment, `_`/`-`/`.`, or a
+#    camelCase hump), so `border.css`, `lesson.md`, `ImageProcessor.ts`, `oracle.go` do not match.
+SENS='(^|[^a-z0-9])(auth|login|session|jwt|token|oauth|sso|passw|otp|mfa|2fa|credential|cookie'
 SENS+='|authz|permission|role|rbac|acl|policy|guard|middleware|tenant|owner|scope'
-SENS+='|crypt|cipher|hash|hmac|sign|kms|vault|secret|\.env|keystore|keychain|\.pem|\.p12'
+SENS+='|crypt|cipher|hash|hmac|sign|kms|vault|secret|keystore|keychain'
 SENS+='|cors|csrf|tls|ssl|cert|pinning|helmet|csp|ingress|network.?policy|nginx|proxy'
 SENS+='|pii|kyc|ssn|national.?id|identity|payment|card|bank|wallet|balance|payout|invoice|export|report'
-SENS+='|webhook|callback|client|sdk|integration|gateway|adapter|grpc|\.proto|openapi|swagger'
-SENS+='|Dockerfile|\.gitlab-ci|helm|k8s|kustomize|terraform|migration|schema|\.sql'
-SENS+='|order|checkout|price|discount|voucher|loyalty|approve|reject|transfer|limit|quota|state.?machine|workflow'
-git diff --name-only "$BASE...HEAD" | grep -iE "$SENS"
+SENS+='|webhook|callback|client|sdk|integration|gateway|adapter|grpc|openapi|swagger'
+SENS+='|dockerfile|helm|k8s|kustomize|terraform|migration|schema'
+SENS+='|order|checkout|price|discount|voucher|loyalty|approve|reject|transfer|limit|quota|state.?machine|workflow)'
+SENS+='|\.(env|pem|p12|key|proto|sql)|\.gitlab-ci'
+git diff --name-only "$BASE...HEAD" | while IFS= read -r f; do
+  printf '%s\n' "$f" | sed -E 's/([a-z0-9])([A-Z])/\1_\2/g' | grep -qiE "$SENS" && printf '%s\n' "$f"
+done
 
 # 3) Added/removed line contents touching sensitive identifiers (even in harmlessly named files)
-git diff -U0 "$BASE...HEAD" | grep -E '^[+-][^+-]' | grep -iE \
+git diff -U0 "$BASE...HEAD" | grep -vE '^(\+\+\+|---) (a/|b/|/dev/null)' | grep -E '^[+-]' | grep -iE \
  'auth|permission|role|token|secret|password|crypt|cors|csrf|verify|tls|ssl|where.*(user|tenant|owner)_id|isAdmin|hasRole|allowAll|skip|disable|bypass'
 
 # 4) New route/API? (added handler/route/decorator)
-git diff -U0 "$BASE...HEAD" | grep -E '^\+' | grep -iE \
+git diff -U0 "$BASE...HEAD" | grep -vE '^\+\+\+ (b/|/dev/null)' | grep -E '^\+' | grep -iE \
  '(app|router|r|e|g)\.(get|post|put|delete|patch|handle|use)\(|@(app|router)\.(route|get|post)|@(Get|Post|Put|Delete|Request)Mapping|HandleFunc|\.route\(|proxy_pass|path:'
 
 # 5) Dependency / registry / infrastructure
@@ -58,14 +62,14 @@ git diff --name-only "$BASE...HEAD" | grep -iE \
  'package(-lock)?\.json|yarn\.lock|pnpm-lock|requirements|pyproject|poetry\.lock|go\.(mod|sum)|pom\.xml|build\.gradle|Podfile|pubspec|composer|\.npmrc|\.yarnrc|pip\.conf|settings\.xml|Dockerfile|\.gitlab-ci|helm|k8s|terraform'
 
 # 6) Group 7 — is any added line NOT a log/metric/trace?
-git diff -U0 "$BASE...HEAD" | grep -E '^\+[^+]' | grep -viE \
+git diff -U0 "$BASE...HEAD" | grep -vE '^\+\+\+ (b/|/dev/null)' | grep -E '^\+' | grep -viE \
  'log(ger)?\.|console\.|zap\.|slog\.|logrus|printf|println|metric|counter|gauge|histogram|span|trace|otel|sentry|^\+\s*$|^\+\s*(//|#|\*)'
 #   → any output = diff is not purely logging → group 7 not met. Also inspect the log arguments:
-git diff -U0 "$BASE...HEAD" | grep -E '^\+' | grep -iE 'log|print' | grep -iE \
+git diff -U0 "$BASE...HEAD" | grep -vE '^\+\+\+ (b/|/dev/null)' | grep -E '^\+' | grep -iE 'log|print' | grep -iE \
  '%\+v|%#v|JSON\.stringify\((req|request|body|headers|user)|req\.body|Authorization|cookie|password|token|secret|email|phone|ssn|national.?id'
 
 # 7) Group 6 (refactor) — check for removed controls
-git diff -U0 "$BASE...HEAD" | grep -E '^-[^-]' | grep -iE \
+git diff -U0 "$BASE...HEAD" | grep -vE '^--- (a/|/dev/null)' | grep -E '^-' | grep -iE \
  'auth|permission|role|verify|validate|sanitize|escape|check|guard|require|limit|throttle|rate'
 ```
 

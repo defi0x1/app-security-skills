@@ -10,8 +10,9 @@
 - `<provider grantUriPermissions="true">` / missing `<path-permission>` → file leak through content URIs.
 
 ```bash
-grep -nE 'android:exported="true"|allowBackup="true"|android:debuggable="true"|usesCleartextTraffic="true"|android:scheme|protectionLevel="(normal|dangerous)"|grantUriPermissions' AndroidManifest.xml
-grep -rnE 'cleartextTrafficPermitted="true"' --include=*.xml res/xml   # network security config
+# manifests live in module dirs (app/src/main/...), not at the repo root
+find . -name AndroidManifest.xml -not -path '*/build/*' -not -path '*/node_modules/*' -exec grep -nHE 'android:exported="true"|allowBackup="true"|android:debuggable="true"|usesCleartextTraffic="true"|android:scheme|protectionLevel="(normal|dangerous)"|grantUriPermissions' {} +
+find . -path '*/res/xml/*.xml' -not -path '*/build/*' -not -path '*/node_modules/*' -exec grep -nHE 'cleartextTrafficPermitted="true"' {} +   # network security config
 ```
 Known-safe: `exported="false"`, `signature` permission, a `networkSecurityConfig` that blocks cleartext.
 

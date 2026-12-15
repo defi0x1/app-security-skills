@@ -7,7 +7,7 @@ Use when the diff or repo has: a reverse proxy, CDN, gateway, hand-written HTTP 
 - Framing and cache bugs need **two interpretations** of the same request/response/key. Name the two components and the normalized value on each side.
 - For each credential: find the line that verifies the signature/secret and **every binding** of its role: issuer, audience, origin, RP, client, session, principal, resource, authentication level, expiry, one-time-use state.
 - `Host`, `Forwarded`, `X-Forwarded-*`, `Origin`, `Referer`, redirect target, callback state, and URLs built from the request are trust decisions. Trace each one to the identity or response it affects.
-- A missing header, cookie flag, MFA prompt, or rate limit is hardening. A finding needs: a wrong request accepted, cross-principal impact, an authentication-level downgrade, or credential exposure.
+- A missing header, cookie flag, or MFA prompt is hardening; so is a missing rate limit, except on a guessable secret (password, OTP, PIN, reset or invite code), which is a finding ([severity-cwe.md](../severity-cwe.md)). A finding needs: a wrong request accepted, cross-principal impact, an authentication-level downgrade, or credential exposure.
 - Proxy, IdP, browser, cert, or deploy config outside the repo that decides the outcome: Needs validation.
 
 ## Framing and cache

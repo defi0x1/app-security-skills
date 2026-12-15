@@ -7,7 +7,7 @@ Applies to every review mode. Style: short, assertive sentences; no emoji; no na
 Take Scope values from commands; do not fill them in by hand:
 
 ```bash
-echo "head=$(git rev-parse --short HEAD 2>/dev/null || echo 'unknown')"
+echo "head=$(git rev-parse --short "${HEAD_MR:-HEAD}" 2>/dev/null || echo 'unknown')"
 echo "base=$(git rev-parse --short "$BASE" 2>/dev/null || echo 'not applicable')"
 for t in gitleaks trivy semgrep; do command -v $t >/dev/null && echo "have $t" || echo "missing $t"; done
 ```
