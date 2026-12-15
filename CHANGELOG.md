@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-15
+
+### Changed
+
+- Renamed from `appsec` to **provesec**. The command is `/provesec` (personal skill) or `/provesec:provesec` (plugin); saved rounds move to `~/.claude/provesec-reviews/`. Upgrade steps are in the README.
+- The repo is now a Claude Code plugin and single-plugin marketplace: the skill moved to `skills/provesec/`, with `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`. Install with `/plugin marketplace add defi0x1/app-security-skills` and `/plugin install provesec@provesec`.
+- README rewritten around the positioning: a security reviewer for AI-written code that reports only what it can prove.
+
 ## [0.6.0] - 2026-12-15
 
 ### Added

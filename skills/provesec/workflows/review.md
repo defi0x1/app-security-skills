@@ -6,7 +6,7 @@ A single flow that makes every choice itself. The review has two equal tracks: *
 
 ### Read the parameters
 
-Everything after `/appsec` is plain language, not flags: it may be empty, one of the items below, or a free sentence. Infer everything and **do not ask** about scope, change group, platform, deep mode or review track:
+Everything after `/provesec` is plain language, not flags: it may be empty, one of the items below, or a free sentence. Infer everything and **do not ask** about scope, change group, platform, deep mode or review track:
 
 | Seen in the request | Effect |
 |---|---|
@@ -44,7 +44,7 @@ else
 fi
 ```
 
-Empty diff (standing on the target branch with no changes): say one line "No changes compared to `{TARGET}`. Type `/appsec <MR number>` to review an MR." and stop.
+Empty diff (standing on the target branch with no changes): say one line "No changes compared to `{TARGET}`. Type `/provesec <MR number>` to review an MR." and stop.
 
 ### MR/PR by number
 
@@ -83,7 +83,7 @@ Inventory: new attack surface (route, handler, gRPC, upload, deserialization, we
 
 | Decision | Rule |
 |---|---|
-| Independent reviewer | This session wrote or modified code in the diff (in the current conversation): run the **entire** review in one general-purpose subagent with a clean context (no fork). The prompt contains only: "Use the appsec skill, review per workflows/review.md", the repo path, the scope (`MODE`, `BASE`/`TARGET` or MR number), the business spec if the user gave one, and the read-only constraint. **Do not** send design rationale or "already handled X". Return the report to the user verbatim. No Agent tool: review yourself, re-read the diff with git, do not rely on memory, and write "Self-review in the development session" in Scope. Subagents cannot start their own subagents, so when deep review also applies, do **not** hand the whole review to one subagent: the main session only orchestrates (announcement, coverage bookkeeping, merging), every hunter, critic, verifier, Code-track reviewer and Phase 3C challenger is a clean-context subagent, and the main session never overrules their verdicts. Write "Orchestrated by the development session; findings judged by clean-context subagents" in Scope |
+| Independent reviewer | This session wrote or modified code in the diff (in the current conversation): run the **entire** review in one general-purpose subagent with a clean context (no fork). The prompt contains only: "Use the provesec skill, review per workflows/review.md", the repo path, the scope (`MODE`, `BASE`/`TARGET` or MR number), the business spec if the user gave one, and the read-only constraint. **Do not** send design rationale or "already handled X". Return the report to the user verbatim. No Agent tool: review yourself, re-read the diff with git, do not rely on memory, and write "Self-review in the development session" in Scope. Subagents cannot start their own subagents, so when deep review also applies, do **not** hand the whole review to one subagent: the main session only orchestrates (announcement, coverage bookkeeping, merging), every hunter, critic, verifier, Code-track reviewer and Phase 3C challenger is a clean-context subagent, and the main session never overrules their verdicts. Write "Orchestrated by the development session; findings judged by clean-context subagents" in Scope |
 | Deep review | Diff over 400 changed lines, over 15 files, touches several services, touches 3 or more domains in the domain selection table, touches auth/payment/authorization by adding a route or changing a mechanism, whole-repo/directory scope, or the user says "thorough": the Security track runs [review-deep.md](review-deep.md) (recon, coverage table, parallel hunters, coverage critic, independent verifier, cumulative across rounds), and the Code track runs in parallel per the "Deep mode" section below |
 | Domain | Choose from the inventory per [R/hunting-method.md](../references/hunting-method.md) section 6 |
 | Mobile | Diff touches Android, iOS, React Native, Flutter code/config: add the Mobile part in Phase 3A |
@@ -207,4 +207,4 @@ Multiple MRs: run each unit, then merge. Deduplicate per [R/multi-mr.md](../refe
 
 Scanner false positives: record in Notes with tool, rule, location, reason dropped. Suppressions in code must have a reason: `// nosemgrep: <rule-id> -- <reason>`.
 
-The report is returned in the conversation. At the end of the report add **one line** suggesting the appropriate next step (work in progress: "Want me to fix the findings?"; MR: "Want me to post the findings as comments on the MR?"). Do not fix code or post comments on your own. Do not write files on your own, except in deep review: save the report and coverage table outside the repo so the next round is cumulative ([review-deep.md](review-deep.md) D0). If the user asks to save a standard review: write outside the repo, to `~/.claude/appsec-reviews/<repo name>/`.
+The report is returned in the conversation. At the end of the report add **one line** suggesting the appropriate next step (work in progress: "Want me to fix the findings?"; MR: "Want me to post the findings as comments on the MR?"). Do not fix code or post comments on your own. Do not write files on your own, except in deep review: save the report and coverage table outside the repo so the next round is cumulative ([review-deep.md](review-deep.md) D0). If the user asks to save a standard review: write outside the repo, to `~/.claude/provesec-reviews/<repo name>/`.

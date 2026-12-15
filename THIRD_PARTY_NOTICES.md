@@ -6,7 +6,7 @@ Parts of this project are adapted from the following MIT-licensed works. Their c
 
 Source: https://github.com/cloudflare/security-audit-skill
 
-Adapted material: the invariant-based hunting method (`appsec/references/hunting-method.md`), the domain hunting playbooks (`appsec/references/domains/`), the deep-review engine (`appsec/workflows/review-deep.md`) and section C of `appsec/references/ai-llm-security.md`. The material was rewritten, condensed and extended; the machine-readable `findings.json` ledger, JSON coverage ledger, validator scripts and artifact-promotion process of the original were intentionally not carried over and replaced by a markdown coverage table and the report template.
+Adapted material: the invariant-based hunting method (`skills/provesec/references/hunting-method.md`), the domain hunting playbooks (`skills/provesec/references/domains/`), the deep-review engine (`skills/provesec/workflows/review-deep.md`) and section C of `skills/provesec/references/ai-llm-security.md`. The material was rewritten, condensed and extended; the machine-readable `findings.json` ledger, JSON coverage ledger, validator scripts and artifact-promotion process of the original were intentionally not carried over and replaced by a markdown coverage table and the report template.
 
 ```text
 MIT License
@@ -36,7 +36,7 @@ SOFTWARE.
 
 Source: https://github.com/owasp-noir/noir
 
-Adapted material: `appsec/references/attack-surface.md` distills the framework route analyzers, framework auth/authz taggers, parameter taggers and CLI documentation of Noir into a markdown reference. No Noir code is included.
+Adapted material: `skills/provesec/references/attack-surface.md` distills the framework route analyzers, framework auth/authz taggers, parameter taggers and CLI documentation of Noir into a markdown reference. No Noir code is included.
 
 ```text
 The MIT License (MIT)

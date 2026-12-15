@@ -23,7 +23,7 @@ Profile: `standard` by default; the user says "quick" then `quick`; "thorough" o
 
 The profile changes **breadth**, not the evidence standard: do not drop the 5 gates, do not drop independent verifiers, do not drop the "Needs validation" discipline.
 
-**Storage** (automatic, outside the repo, never written into the repo): `~/.claude/appsec-reviews/<repo name>/<key>/round-<N>/`, where the key is `mr-<number>`, `branch-<branch name>`, or `repo` / `dir-<path>`. Save `report.md`, `coverage.md`, `architecture.md`. If the user says not to save, return results in the conversation only.
+**Storage** (automatic, outside the repo, never written into the repo): `~/.claude/provesec-reviews/<repo name>/<key>/round-<N>/`, where the key is `mr-<number>`, `branch-<branch name>`, or `repo` / `dir-<path>`. Save `report.md`, `coverage.md`, `architecture.md`. If the user says not to save, return results in the conversation only.
 
 **Previous rounds**: read every `round-*` of the same key (and `repo` for a diff review, if present). Handle them per the section "Cumulative across rounds".
 

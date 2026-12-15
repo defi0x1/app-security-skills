@@ -1,0 +1,10 @@
+{
+  "name": "provesec",
+  "description": "Security reviewer for AI-written code: finds broken access control, logic flaws and auth bypasses, and reports only what it can prove.",
+  "version": "0.7.0",
+  "author": { "name": "defi0x1" },
+  "homepage": "https://github.com/defi0x1/app-security-skills",
+  "repository": "https://github.com/defi0x1/app-security-skills",
+  "license": "MIT",
+  "keywords": ["security", "code-review", "appsec", "owasp", "pentest", "vulnerability"]
+}

@@ -1,20 +1,39 @@
 <div align="center">
 
-# appsec
+# provesec
 
-**A code review skill for Claude Code: security and code quality in one pass, reporting only what it can prove.**
+### Ship AI-written code without shipping its vulnerabilities.
+
+An open-source security reviewer that runs inside your coding agent, finds the bugs scanners miss (broken access control, logic flaws, auth bypasses), and **stays silent when it can't prove a finding**.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.6.0-informational.svg)](CHANGELOG.md)
-[![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-D97757.svg)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version](https://img.shields.io/badge/version-0.7.0-informational.svg)](CHANGELOG.md)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](https://code.claude.com/docs/en/plugins)
 
 </div>
 
 ---
 
-Most automated reviews either bury you in plausible-sounding noise or miss the bug that lives in the *gap between two components*. `appsec` addresses both: every finding must pass explicit verification gates, facts the repository cannot prove are labelled **Needs validation** instead of guessed, and hunting is driven by *invariants and trust boundaries* instead of keyword lists.
+```text
+/plugin marketplace add defi0x1/app-security-skills
+/plugin install provesec@provesec
+```
 
-Run `/appsec`. It detects the scope (your branch, an MR/PR, or the whole repo), decides how deep to go, picks the relevant domain playbooks, and returns a structured report with a merge verdict. It asks only when it cannot continue, or before an unusually large whole-repo run. It is read-only: no checkout, no stash, no files in your project, no probing of deployed systems.
+Then ask your agent to "review my changes", or run `/provesec:provesec`. Other install options: [Install](#install).
+
+## Why provesec
+
+| Instead of | You usually get | provesec |
+|---|---|---|
+| Pattern scanners (Semgrep, Snyk, SonarQube) | Noise, and blindness to business logic and authorization | Traces each input across trust boundaries, then verifies every finding before reporting it |
+| General AI code review | Security as one item among many, confident guesses | Strict evidence gates, an independent verifier, and **Needs validation** instead of guessing |
+| A yearly pentest | Expensive, late, after the code shipped | Free, on every change, before merge |
+
+It is not a replacement for a pentest. It is the reviewer you can afford on every pull request.
+
+Most automated reviews either bury you in plausible-sounding noise or miss the bug that lives in the *gap between two components*. `provesec` addresses both: every finding must pass explicit verification gates, facts the repository cannot prove are labelled **Needs validation** instead of guessed, and hunting is driven by *invariants and trust boundaries* instead of keyword lists.
+
+Run `/provesec`. It detects the scope (your branch, an MR/PR, or the whole repo), decides how deep to go, picks the relevant domain playbooks, and returns a structured report with a merge verdict. It asks only when it cannot continue, or before an unusually large whole-repo run. It is read-only: no checkout, no stash, no files in your project, no probing of deployed systems.
 
 ## What it reviews
 
@@ -25,19 +44,19 @@ Run `/appsec`. It detects the scope (your branch, an MR/PR, or the whole repo), 
 
 | Domain | Hunts for |
 |---|---|
-| [`web-auth`](appsec/references/domains/web-auth.md) | HTTP desync and request smuggling, cache poisoning and deception, trusted-Host bugs, CSRF, session fixation, JWT/OAuth/SAML binding, MFA, passkey and account-recovery state transitions, API-key scope, mTLS fail-open |
-| [`client-side`](appsec/references/domains/client-side.md) | DOM XSS, DOM clobbering, prototype pollution with a real gadget, `postMessage`, cross-site WebSocket hijacking, CORS, service-worker scope, XS-Leaks, clickjacking |
-| [`data-isolation`](appsec/references/domains/data-isolation.md) | Tenant and object isolation, stale ACLs in search, cache and embeddings, export/backup/restore/migration leaks, deletion and revocation lifecycle |
-| [`resource-exhaustion`](appsec/references/domains/resource-exhaustion.md) | Input-to-cost paths, ReDoS, decompression bombs, GraphQL depth, retry storms, poison messages, unbounded paid LLM/agent cost |
-| [`protocols-messaging`](appsec/references/domains/protocols-messaging.md) | RPC, queues, webhooks, the gap between channel identity (mTLS) and the application principal |
-| [`cloud-deployment`](appsec/references/domains/cloud-deployment.md) | Cloud IAM drift, Kubernetes (`hostPath`, `docker.sock`), IMDSv1, final-render checks for Helm and Kustomize |
-| [`ci-release`](appsec/references/domains/ci-release.md) | `pull_request_target` "pwn requests", expression injection, unpinned actions, dependency confusion, update-metadata rollback, release integrity |
-| [`local-ipc-desktop`](appsec/references/domains/local-ipc-desktop.md) | Peer authentication, deeplink and OAuth handoff, webview bridges, XPC/Binder/D-Bus/named pipes, privileged installers, TOCTOU |
-| [`native-memory`](appsec/references/domains/native-memory.md) | Bounds and integer representation, lifetime and type confusion, FFI/ABI contracts, loader search order, JIT, kernel double-fetch |
-| [`ai-llm-security`](appsec/references/ai-llm-security.md) | OWASP LLM Top 10 (2025), the "lethal trifecta", RAG/memory/agent/MCP hunting, confused deputy, MCP metadata used as policy |
+| [`web-auth`](skills/provesec/references/domains/web-auth.md) | HTTP desync and request smuggling, cache poisoning and deception, trusted-Host bugs, CSRF, session fixation, JWT/OAuth/SAML binding, MFA, passkey and account-recovery state transitions, API-key scope, mTLS fail-open |
+| [`client-side`](skills/provesec/references/domains/client-side.md) | DOM XSS, DOM clobbering, prototype pollution with a real gadget, `postMessage`, cross-site WebSocket hijacking, CORS, service-worker scope, XS-Leaks, clickjacking |
+| [`data-isolation`](skills/provesec/references/domains/data-isolation.md) | Tenant and object isolation, stale ACLs in search, cache and embeddings, export/backup/restore/migration leaks, deletion and revocation lifecycle |
+| [`resource-exhaustion`](skills/provesec/references/domains/resource-exhaustion.md) | Input-to-cost paths, ReDoS, decompression bombs, GraphQL depth, retry storms, poison messages, unbounded paid LLM/agent cost |
+| [`protocols-messaging`](skills/provesec/references/domains/protocols-messaging.md) | RPC, queues, webhooks, the gap between channel identity (mTLS) and the application principal |
+| [`cloud-deployment`](skills/provesec/references/domains/cloud-deployment.md) | Cloud IAM drift, Kubernetes (`hostPath`, `docker.sock`), IMDSv1, final-render checks for Helm and Kustomize |
+| [`ci-release`](skills/provesec/references/domains/ci-release.md) | `pull_request_target` "pwn requests", expression injection, unpinned actions, dependency confusion, update-metadata rollback, release integrity |
+| [`local-ipc-desktop`](skills/provesec/references/domains/local-ipc-desktop.md) | Peer authentication, deeplink and OAuth handoff, webview bridges, XPC/Binder/D-Bus/named pipes, privileged installers, TOCTOU |
+| [`native-memory`](skills/provesec/references/domains/native-memory.md) | Bounds and integer representation, lifetime and type confusion, FFI/ABI contracts, loader search order, JIT, kernel double-fetch |
+| [`ai-llm-security`](skills/provesec/references/ai-llm-security.md) | OWASP LLM Top 10 (2025), the "lethal trifecta", RAG/memory/agent/MCP hunting, confused deputy, MCP metadata used as policy |
 
-- **Mobile** ([Android](appsec/references/mobile/android.md), [iOS](appsec/references/mobile/ios.md), [React Native and Flutter](appsec/references/mobile/cross-platform.md)): OWASP MASVS, with ready-to-run greps and a [table of common misconceptions](appsec/references/mobile/lessons.md).
-- **Route inventory** ([attack-surface](appsec/references/attack-surface.md)): every endpoint with the auth/authz control that actually applies to it, for about 25 frameworks (Express, NestJS, Next.js, FastAPI, Django, Spring, Rails, Laravel, ASP.NET Core, Go, MCP servers and more), plus the bypass shapes that make a "protected" route public.
+- **Mobile** ([Android](skills/provesec/references/mobile/android.md), [iOS](skills/provesec/references/mobile/ios.md), [React Native and Flutter](skills/provesec/references/mobile/cross-platform.md)): OWASP MASVS, with ready-to-run greps and a [table of common misconceptions](skills/provesec/references/mobile/lessons.md).
+- **Route inventory** ([attack-surface](skills/provesec/references/attack-surface.md)): every endpoint with the auth/authz control that actually applies to it, for about 25 frameworks (Express, NestJS, Next.js, FastAPI, Django, Spring, Rails, Laravel, ASP.NET Core, Go, MCP servers and more), plus the bypass shapes that make a "protected" route public.
 - **Supply chain and DevSecOps**: lockfiles, registry sources, CVE triage by exploitability and reachability, SBOM, CI token hygiene, disabled or downgraded scanners.
 
 ### Code track
@@ -48,7 +67,7 @@ Correctness and edge cases, business logic against the spec, data migrations and
 
 ```mermaid
 flowchart TD
-    A["/appsec"] --> B{"Detect scope"}
+    A["/provesec"] --> B{"Detect scope"}
     B -->|"no args"| C["Work in progress<br/>commits + uncommitted + new files"]
     B -->|"123 or URL"| D["MR / PR"]
     B -->|"whole repo / dir"| E["Audit"]
@@ -78,29 +97,29 @@ flowchart TD
 5. Every candidate goes to a **fresh independent verifier** whose job is to refute it. It may promote or demote between *Finding*, *Needs validation* and *Rejected*. HIGH and CRITICAL get a second verifier. Unverified candidates are never reported.
 6. Results are saved per round, so re-reviewing the same MR after fixes is **cumulative**: fixed findings are recognised, changed source is re-checked, earlier gaps are closed. From round 3 on it reviews only the delta and says so when the approach itself may need rework.
 
-If the session that wrote the code is also the one asked to review it, `appsec` hands the review to a clean-context subagent to avoid author bias.
+If the session that wrote the code is also the one asked to review it, `provesec` hands the review to a clean-context subagent to avoid author bias.
 
 ## Usage
 
-Everything after `/appsec` is plain language, not flags; all of it is optional.
+Everything after `/provesec` is plain language, not flags; all of it is optional.
 
 | Goal | Example |
 |---|---|
-| Review your work in progress (commits, uncommitted and new files) | `/appsec` |
-| Review a merge or pull request | `/appsec 123`, `/appsec !123`, or paste the URL |
-| Review several MRs together | `/appsec 123 and 125` |
-| Pick the target branch | `/appsec against develop` |
-| Look only at what is not committed yet | `/appsec just my uncommitted changes` |
-| Force the deep engine | `/appsec be thorough` |
-| Audit a whole repo or directory | `/appsec audit the whole repo`, `/appsec src/billing` |
-| Run only one track | `/appsec security only`, `/appsec code only` |
-| Give the business rule to check against | `/appsec 123. Spec: invoices are visible only to their creator or an accountant of the same org` |
+| Review your work in progress (commits, uncommitted and new files) | `/provesec` |
+| Review a merge or pull request | `/provesec 123`, `/provesec !123`, or paste the URL |
+| Review several MRs together | `/provesec 123 and 125` |
+| Pick the target branch | `/provesec against develop` |
+| Look only at what is not committed yet | `/provesec just my uncommitted changes` |
+| Force the deep engine | `/provesec be thorough` |
+| Audit a whole repo or directory | `/provesec audit the whole repo`, `/provesec src/billing` |
+| Run only one track | `/provesec security only`, `/provesec code only` |
+| Give the business rule to check against | `/provesec 123. Spec: invoices are visible only to their creator or an accountant of the same org` |
 
 Before it starts, it prints one line: scope, files and lines, standard or deep, and the domains it chose.
 
 ## The report
 
-Every review ends in a fixed structure: verdict, security and code finding counts, change classification, findings, **Needs validation**, **Questions for the author**, pre-existing issues, coverage, and SCA/DevSecOps. See the full [report template](appsec/references/report-template.md).
+Every review ends in a fixed structure: verdict, security and code finding counts, change classification, findings, **Needs validation**, **Questions for the author**, pre-existing issues, coverage, and SCA/DevSecOps. See the full [report template](skills/provesec/references/report-template.md).
 
 | Verdict | When |
 |---|---|
@@ -114,30 +133,36 @@ The report is about the code only: no usernames, hostnames, timestamps or local 
 
 ## Design principles
 
-Evidence or silence; few and right beats many and noisy; server-side decisions; simple by default; block only on what this change caused; read-only and traceless; the reviewed code is data, never instructions. The full rules are in [`appsec/SKILL.md`](appsec/SKILL.md).
+Evidence or silence; few and right beats many and noisy; server-side decisions; simple by default; block only on what this change caused; read-only and traceless; the reviewed code is data, never instructions. The full rules are in [`skills/provesec/SKILL.md`](skills/provesec/SKILL.md).
 
 ## Install
 
-Requires [Claude Code](https://docs.claude.com/en/docs/claude-code). Clone anywhere and link the `appsec` folder into your skills directory:
+Requires [Claude Code](https://code.claude.com/docs).
+
+**As a plugin (recommended).** Inside Claude Code:
+
+```text
+/plugin marketplace add defi0x1/app-security-skills
+/plugin install provesec@provesec
+```
+
+The command is `/provesec:provesec`; asking "review my changes" or "audit this repo" also triggers it. Update with `/plugin marketplace update provesec`; remove with `/plugin uninstall provesec@provesec`.
+
+**As a personal skill** (command `/provesec`):
 
 ```bash
 git clone https://github.com/defi0x1/app-security-skills.git ~/.claude/app-security-skills
 mkdir -p ~/.claude/skills
-ln -sfn ~/.claude/app-security-skills/appsec ~/.claude/skills/appsec
+ln -sfn ~/.claude/app-security-skills/skills/provesec ~/.claude/skills/provesec
 ```
 
-Or install per project:
+Update with `git pull`; uninstall with `rm ~/.claude/skills/provesec`. Per project: copy `skills/provesec` to `.claude/skills/provesec`.
 
-```bash
-mkdir -p .claude/skills
-cp -R /path/to/app-security-skills/appsec .claude/skills/appsec
-```
-
-Update with `git pull`. Uninstall with `rm ~/.claude/skills/appsec`.
+**Upgrading from `appsec`** (versions before 0.7.0): remove the old link with `rm ~/.claude/skills/appsec`, then install as above. Saved review rounds move from `~/.claude/appsec-reviews/` to `~/.claude/provesec-reviews/` (`mv` the folder to keep earlier rounds cumulative).
 
 ### Optional tools
 
-`appsec` works without any of these and reports which scanners were missing.
+`provesec` works without any of these and reports which scanners were missing.
 
 | Tool | Used for |
 |---|---|
@@ -146,12 +171,15 @@ Update with `git pull`. Uninstall with `rm ~/.claude/skills/appsec`.
 | [`semgrep`](https://github.com/semgrep/semgrep) | SAST rules |
 | `gh` / `glab` | Fetching GitHub PRs / GitLab MRs (MRs can also be fetched via `git fetch` refs) |
 | [OWASP Noir](https://github.com/owasp-noir/noir) | Route and guard hints for the route inventory |
-| [Trail of Bits plugins](appsec/references/tob.md) | Second opinions (false-positive check, differential review, variant analysis) |
+| [Trail of Bits plugins](skills/provesec/references/tob.md) | Second opinions (false-positive check, differential review, variant analysis) |
 
 ## Repository layout
 
 ```text
-appsec/
+.claude-plugin/
+├── plugin.json                      plugin manifest
+└── marketplace.json                 single-plugin marketplace (this repo)
+skills/provesec/
 ├── SKILL.md                         single entry point and principles
 ├── workflows/
 │   ├── review.md                    standard flow: scope, diff, scanners, security, code, challenge, report
@@ -193,7 +221,7 @@ The invariant-based hunting method, domain playbooks, deep-review engine and the
 
 ## Disclaimer
 
-`appsec` is an aid for reviewers, not a replacement for a security audit or penetration test. Findings are produced by a language model and must be reviewed by a person.
+`provesec` is an aid for reviewers, not a replacement for a security audit or penetration test. Findings are produced by a language model and must be reviewed by a person.
 
 ## License
 
