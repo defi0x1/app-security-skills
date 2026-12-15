@@ -2,13 +2,14 @@
 
 # provesec
 
-### Ship AI-written code without shipping its vulnerabilities.
+### Is your AI-built app safe to launch? Find out with one command.
 
-An open-source security reviewer that runs inside your coding agent, finds the bugs scanners miss (broken access control, logic flaws, auth bypasses), and **stays silent when it can't prove a finding**.
+Ship AI-written code without shipping its vulnerabilities. provesec is an open-source security reviewer that runs inside your coding agent. It finds what scanners miss: open Supabase tables, keys in the client bundle, broken access control. It **stays silent when it can't prove a finding**.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.8.0-informational.svg)](CHANGELOG.md)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757.svg)](https://code.claude.com/docs/en/plugins)
+[![GitHub stars](https://img.shields.io/github/stars/defi0x1/provesec?style=social)](https://github.com/defi0x1/provesec)
 
 </div>
 
@@ -19,7 +20,50 @@ An open-source security reviewer that runs inside your coding agent, finds the b
 /plugin install provesec@provesec
 ```
 
-Then ask your agent to "review my changes", or run `/provesec:provesec`. Other install options: [Install](#install).
+Then run `/provesec:provesec launch check` before you ship, or ask your agent to "review my changes" on every pull request. Other install options: [Install](#install).
+
+## Launch check: a grade and your top fixes
+
+Real output from a demo app built with the mistakes AI-written apps often make (Next.js + Supabase):
+
+```text
+provesec launch check · acme-notes @ 1a3ca29 (2026-12-15)
+Grade F · Partial   Issues: 3 critical · 3 high · 0 medium · 1 low   Unknowns: 2   Hardening: 4
+Stack: Next.js 15.1.0 (App Router) + Supabase   Assumed: internet-facing, user accounts, payments, no uploads/AI
+
+Fix first
+1. [CRITICAL] Anyone with your public Supabase key can read and edit every message and payment row
+   supabase/migrations/001.sql:3, 002.sql:3 · Fix: enable RLS on `messages` and `payments` and add policies scoped to auth.uid()
+2. [CRITICAL] Your Next.js version has a known remote-code-execution bug that needs no login
+   package.json:1 (next 15.1.0) · Fix: upgrade to next ≥ 15.1.9 (or the current 15.x/16.x) and commit a lockfile
+3. [HIGH] Any visitor can make every user an admin with one API call
+   supabase/migrations/002.sql:2 · Fix: drop `make_admin` or revoke execute from anon/authenticated and check the caller
+
+Not checked: the `pay` edge function (its code isn't in the repo); live DB state (migration 001 fails, see Code note)
+```
+
+Every issue points to a file and line and comes with a fix written in plain words. After the card comes the full fix for each issue (code included), the unknowns it could not settle, and a hardening checklist.
+
+It checks first the problems that most often hurt real apps:
+- open Supabase tables and Firebase rules
+- secrets in the client bundle
+- unprotected routes and server actions
+- broken login and reset flows
+- vulnerable dependencies
+
+The grade is mechanical and comes from verified issues only: any CRITICAL is F, any HIGH is D, and so on. Missing coverage caps it at B and marks it "Partial".
+
+### Share your grade
+
+When the grade is complete, provesec gives you a README badge for that exact commit:
+
+```markdown
+[![provesec: A](https://img.shields.io/badge/provesec-A%20%C2%B7%201a3ca29-brightgreen)](https://github.com/defi0x1/provesec)
+```
+
+[![provesec: A](https://img.shields.io/badge/provesec-A%20%C2%B7%201a3ca29-brightgreen)](https://github.com/defi0x1/provesec)
+
+You can share the first three lines of your card. Never post details of issues you haven't fixed yet.
 
 ## Why provesec
 
@@ -62,30 +106,6 @@ Run `/provesec`. It detects the scope (your branch, an MR/PR, or the whole repo)
 ### Code track
 
 Correctness and edge cases, business logic against the spec, data migrations and API compatibility, error handling, performance, design and **over-engineering** (with a simpler alternative), tests, maintainability and conventions, operability. Severity is `BLOCKER / MAJOR / MINOR / NIT`, with nits capped at 5. Uncertain business rules become **Questions for the author**, never accusations. It reads your repo's own `REVIEW.md` / `CLAUDE.md` rules, and reports every instance of a confirmed pattern under a single finding so the author can fix the whole class in one pass.
-
-## Launch check
-
-Building alone, or with AI? Run `/provesec launch check` before you ship. It checks the problems that most often hurt real apps first: open Supabase tables and Firebase rules, secrets in the client bundle, unprotected routes, broken login and reset flows. Then it gives you a grade and the three things to fix first, in plain words.
-
-Example output (fictional app):
-
-```text
-provesec launch check · acme-notes @ 3f9c2e1 (2026-12-14)
-Grade D   Issues: 0 critical · 1 high · 1 medium · 0 low   Unknowns: 1   Hardening: 3
-Stack: Next.js 15 + Supabase   Assumed: internet-facing, user accounts, no payments
-
-Fix first
-1. [HIGH] Any signed-in user can read every other user's notes
-   supabase/migrations/0002_notes.sql:14 · Fix: scope the select policy to auth.uid() = user_id
-2. [MEDIUM] The delete-note action trusts the note id without checking its owner
-   app/notes/actions.ts:31 · Fix: delete where id = $1 and user_id = session user
-3. [hardening] No rate limit on password reset requests
-   app/api/reset/route.ts:8 · Fix: limit per account and per IP
-
-Not checked: dependency CVEs (no scanner installed)
-```
-
-The grade comes mechanically from verified issues only (any CRITICAL is F, any HIGH is D, and so on); missing coverage caps it at B and says "Partial". When the grade is complete you get a README badge for that commit. Share the first three lines; never post details of issues you have not fixed yet.
 
 ## How it works
 
