@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-15
+
+### Added
+
+- `references/attack-surface.md`: route inventory distilled from OWASP Noir (MIT). Per-framework route patterns (each validated against Noir's fixtures), auth/authz and explicit-public markers, bypass shapes (optional auth, method splits, metadata without a guard, scope and ordering gaps), failure modes, optional Noir usage, and parameter hunting hints. Wired into Phase 0 inventory, Phase 2, the Broken Access Control row and deep-review recon and coverage units.
+
 ## [0.5.0] - 2026-12-15
 
 ### Security

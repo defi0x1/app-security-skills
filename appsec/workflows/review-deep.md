@@ -37,7 +37,7 @@ Read-only subagents (`Explore` or general-purpose), in parallel, returning facts
 
 | Agent | Returns |
 |---|---|
-| Blast radius | For each surface in the inventory: callers, callees, final sinks, derived copies (cache, index, event, export); **parallel paths outside the diff** to the same effect (old route, batch, job, admin, import, retry) and the controls on each path |
+| Blast radius | Route inventory rows for the changed routes and their prefix siblings ([R/attack-surface.md](../references/attack-surface.md)). For each surface in the inventory: callers, callees, final sinks, derived copies (cache, index, event, export); **parallel paths outside the diff** to the same effect (old route, batch, job, admin, import, retry) and the controls on each path |
 | Principals, controls, deploy visibility | Low-trust principals and the actions they may perform around the changed area; authentication, per-resource authz, tenant/owner scope; escalation, revocation, fallback; which controls are visible in source and which depend on deploy facts that are not visible; whether existing tests check the boundary |
 
 **Whole repo / directory** (4 agents):
@@ -46,14 +46,14 @@ Read-only subagents (`Explore` or general-purpose), in parallel, returning facts
 |---|---|
 | 1a. Product, stack | Product type, users, operators, sensitive actions; languages, frameworks, build, runtime, visible deploy model; entry points and subsystem boundaries; build/test commands that can run offline (not run) |
 | 1b. Principals, permissions, controls | Each low-trust principal and its permitted actions; authentication at each surface; per-resource authz, tenant/owner scope; process, workload, CI, plugin, model/tool, IPC permissions; escalation, confirmation, revocation, recovery, fallback; visible controls and controls that depend on deploy |
-| 1c. Entry surfaces, copies, sinks | Every place external input enters: HTTP/browser, RPC/message, file/archive, CLI/ENV/config, plugin/dependency/CI, cloud events, model context/tool parameters, mobile/deeplink/webview, IPC. For each surface: main transformations, copies, sensitive sinks, limits, parallel paths |
+| 1c. Entry surfaces, copies, sinks | Every place external input enters: HTTP/browser, RPC/message, file/archive, CLI/ENV/config, plugin/dependency/CI, cloud events, model context/tool parameters, mobile/deeplink/webview, IPC. For each surface: main transformations, copies, sensitive sinks, limits, parallel paths. HTTP/RPC/GraphQL/MCP: the full route inventory per [R/attack-surface.md](../references/attack-surface.md) (method, full path, handler, effective control and its source, `unresolved` rows) |
 | 1d. Test, build, deploy | Small tests/fixtures that can check a boundary with fake data; commands that would download dependencies, publish, or call paid APIs (forbidden); deploy controls that source cannot establish; final configuration per environment when the repo picks it deterministically |
 
 Synthesize an **Architecture summary** (diff: ≤ 400 words; repo: ≤ 1000 words): principals and protected assets; stack and deploy path; entry surfaces and key source→sink paths; trust boundaries and the strongest control on each boundary; starting points by path; gaps from previous rounds; the domains selected and the boundary that led to choosing them ([R/hunting-method.md](../references/hunting-method.md) section 6).
 
 ## D2. Coverage table
 
-One **unit** = surface × trust boundary × subsystem × attack class (`deep`: plus lifecycle). Attack classes come from the Phase 3A table of review.md, section 7 of hunting-method.md, and the classes in the selected domain files. Diff scope: a surface is a surface in the diff **and** the parallel paths that recon found. A visible surface outside scope is marked "out of scope", **not** "covered".
+One **unit** = surface × trust boundary × subsystem × attack class (`deep`: plus lifecycle). Attack classes come from the Phase 3A table of review.md, section 7 of hunting-method.md, and the classes in the selected domain files. Diff scope: a surface is a surface in the diff **and** the parallel paths that recon found. A visible surface outside scope is marked "out of scope", **not** "covered". Whole repo: every route-inventory row with no control, a public marker, optional auth, a method split or `unresolved` becomes at least one Broken Access Control unit.
 
 IDs are stable across rounds, built from source references, not from line numbers or batch numbers: `<surface path>#<route/handler> :: <boundary control> :: <subsystem> :: <standard file>#<class name>`. Example: `src/api/invoice.ts#PATCH /invoices/:id :: src/authz.ts#requireOrg :: packages/api :: secure-coding-patterns#Broken Access Control`.
 
